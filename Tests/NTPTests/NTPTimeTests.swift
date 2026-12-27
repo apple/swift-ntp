@@ -63,3 +63,10 @@ func testToDate(d: NTPTimeDate) {
     let ntime = NTPTime(d.ntpTime).toDate()
     #expect(ntime == d.date)
 }
+
+@Test("Converting the last representable Unix time before the NTP era rollover preserves the seconds")
+func testGetNTPTimeBeforeEraRollover() {
+    let date = Date(timeIntervalSince1970: NTPTime.ntpEra1Date.timeIntervalSince1970.nextDown)
+    // One Double step here is 2^-22 seconds, or 1024 NTP ticks.
+    #expect(NTPTime.getNTPTime(date) == 0xffff_ffff_ffff_fc00)
+}
