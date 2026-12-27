@@ -78,9 +78,9 @@ extension NTPTime {
     /// - Parameter date: the date which needs to be converted.
     /// - Returns: an ntp timestamp corresponding to the date passed in.
     package static func getNTPTime(_ date: Date) -> NTPTime {
-        let unix = date.timeIntervalSince1970
-        let integer = UInt64(unix + Self.unixNTPEpochDelta) & 0xffff_ffff
-        let fraction = modf(unix).1 * pow(2.0, 32.0)
-        return integer << 32 | UInt64(fraction)
+        // Adding the epoch delta before splitting can round the timestamp up to the next second.
+        let (seconds, fraction) = modf(date.timeIntervalSince1970)
+        let integer = UInt64(seconds + Self.unixNTPEpochDelta) & 0xffff_ffff
+        return integer << 32 | UInt64(fraction * pow(2.0, 32.0))
     }
 }
